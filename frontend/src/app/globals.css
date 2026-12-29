@@ -1,0 +1,405 @@
+@import "tailwindcss";
+
+/*
+  Dark mode is switched by a "dark" class on <html> (added by next-themes),
+  not only by the operating system setting, so the user can toggle it.
+*/
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+  DESIGN TOKENS
+  Every colour in the app comes from these variables. Components never use
+  raw hex values; they say "primary" or "muted", and the theme decides
+  what that means in light and dark mode.
+
+  Concept: a quiet, neutral workspace. Greys carry the structure, ONE blue
+  marks what you can act on (buttons, links, focus), and highlighter
+  yellow is reserved for one meaning only: text an answer cites from your
+  notes. Fewer colours = each colour means something.
+*/
+:root {
+  --paper: #fafafa;            /* page background: neutral off-white */
+  --sheet: #ffffff;            /* raised surfaces: panels, inputs */
+  --ink: #18181b;              /* main text: near black */
+  --ink-soft: #5c5f66;         /* secondary text (4.5:1+ on paper and sheet) */
+  --ballpoint: #2b59c3;        /* primary actions, links, focus ring */
+  --ballpoint-ink: #ffffff;    /* text on top of --ballpoint */
+  --rule: #e4e4e7;             /* borders and dividers */
+  --tint: #f1f1f3;             /* subtle filled areas: hover, chips, table heads */
+  --margin-red: #c4362f;       /* errors and destructive actions only */
+  --success: #2f7d4f;          /* "ready" states only */
+  --highlighter: #ffe14d;      /* cited text only */
+  --highlighter-ink: #18181b;  /* text sitting on the highlighter */
+  --screen: #26272b;           /* Marky's face screen */
+  --chart: #2b59c3;            /* chart bars (admin): the action blue, checked for contrast */
+}
+
+/* Dark surfaces use the design system's fixed greys: #181818 page,
+   #1F1F1F panels, #272727 fills, #313131 lines. */
+.dark {
+  --paper: #181818;
+  --sheet: #1f1f1f;
+  --ink: #ededed;
+  --ink-soft: #a3a3a3;
+  --ballpoint: #8ab0ff;
+  --ballpoint-ink: #131313;
+  --rule: #313131;
+  --tint: #272727;
+  --margin-red: #ff8a80;
+  --success: #7fd19b;
+  --highlighter: #ffe14d;
+  --highlighter-ink: #181818;
+  --screen: #000000;
+  /* Darker than --ballpoint: #8ab0ff is too light for a filled bar on #1f1f1f
+     (fails the chart lightness check); #6690ea passes and keeps the hue. */
+  --chart: #6690ea;
+}
+
+/*
+  @theme inline turns the variables above into Tailwind utility classes:
+  --color-primary -> bg-primary, text-primary, border-primary, ...
+  The names (background, card, primary, muted, ...) are the shadcn/ui
+  convention, so shadcn components work without changes.
+*/
+@theme inline {
+  --color-background: var(--paper);
+  --color-foreground: var(--ink);
+  --color-card: var(--sheet);
+  --color-card-foreground: var(--ink);
+  --color-primary: var(--ballpoint);
+  --color-primary-foreground: var(--ballpoint-ink);
+  --color-muted: var(--tint);
+  --color-muted-foreground: var(--ink-soft);
+  --color-border: var(--rule);
+  --color-input: var(--rule);
+  --color-ring: var(--ballpoint);
+  --color-destructive: var(--margin-red);
+  --color-success: var(--success);
+  --color-highlight: var(--highlighter);
+  --color-highlight-foreground: var(--highlighter-ink);
+  --color-chart: var(--chart);
+
+  /* ONE typeface for the app. The serif is used for a single job:
+     text quoted from YOUR documents, so "your notes" never look like
+     "the app talking". */
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Source Serif 4 Variable", ui-serif, Georgia, serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /*
+    One motion curve for the whole site: starts fast, settles slowly, so
+    things feel like they have weight instead of sliding at constant speed.
+    Every Tailwind `transition` class uses it by default.
+  */
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  --default-transition-duration: 200ms;
+}
+
+/*
+  TEXT STYLES
+  Every piece of text uses one of these named styles instead of a loose
+  size + weight. Sizes come only from Tailwind's type scale, weights never
+  go above semibold. Headings use a slightly tighter letter spacing.
+  @utility makes each one a real Tailwind class, so it works with
+  variants: sm:heading-3, md:heading-2 ...
+*/
+@utility heading-1 { font-size: 3.75rem; line-height: 1; font-weight: 600; letter-spacing: -0.025em; }
+@utility heading-2 { font-size: 3rem; line-height: 1; font-weight: 600; letter-spacing: -0.025em; }
+@utility heading-3 { font-size: 2.25rem; line-height: 2.5rem; font-weight: 600; letter-spacing: -0.02em; }
+@utility heading-4 { font-size: 1.875rem; line-height: 2.25rem; font-weight: 600; letter-spacing: -0.02em; }
+@utility heading-5 { font-size: 1.5rem; line-height: 2rem; font-weight: 600; letter-spacing: -0.015em; }
+@utility heading-6 { font-size: 1.25rem; line-height: 1.75rem; font-weight: 600; letter-spacing: -0.01em; }
+@utility title-1 { font-size: 1.25rem; line-height: 1.75rem; font-weight: 500; }
+@utility title-2 { font-size: 1.125rem; line-height: 1.75rem; font-weight: 500; }
+@utility title-3 { font-size: 1rem; line-height: 1.5rem; font-weight: 500; }
+@utility title-4 { font-size: 0.875rem; line-height: 1.25rem; font-weight: 500; }
+@utility title-5 { font-size: 0.75rem; line-height: 1rem; font-weight: 500; }
+@utility body-1 { font-size: 1rem; line-height: 1.5rem; font-weight: 600; }
+@utility body-2 { font-size: 1rem; line-height: 1.5rem; font-weight: 500; }
+@utility body-3 { font-size: 1rem; line-height: 1.5rem; font-weight: 400; }
+@utility body-4 { font-size: 0.875rem; line-height: 1.25rem; font-weight: 600; }
+@utility body-5 { font-size: 0.875rem; line-height: 1.25rem; font-weight: 500; }
+@utility body-6 { font-size: 0.875rem; line-height: 1.25rem; font-weight: 400; }
+@utility button-lg { font-size: 1.125rem; line-height: 1.75rem; font-weight: 600; }
+@utility button-md { font-size: 1rem; line-height: 1.5rem; font-weight: 600; }
+@utility button-sm { font-size: 0.875rem; line-height: 1.25rem; font-weight: 600; }
+@utility button-xsm { font-size: 0.75rem; line-height: 1rem; font-weight: 600; }
+@utility caption-1 { font-size: 0.875rem; line-height: 1.25rem; font-weight: 500; }
+@utility caption-2 { font-size: 0.875rem; line-height: 1.25rem; font-weight: 400; }
+@utility caption-3 { font-size: 0.75rem; line-height: 1rem; font-weight: 600; }
+@utility caption-4 { font-size: 0.75rem; line-height: 1rem; font-weight: 500; }
+@utility caption-5 { font-size: 0.75rem; line-height: 1rem; font-weight: 400; }
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+  /* Headings and running text never leave one word alone on the last line */
+  h1, h2, h3, h4 {
+    text-wrap: balance;
+  }
+  p, li {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--ballpoint) 25%, transparent);
+  }
+
+  /*
+    Scrollbars in the theme's grey instead of the browser's default.
+    scrollbar-color is inherited, so setting it on <html> themes the page
+    AND every inner scroll area (dialogs, page lists).
+  */
+  html {
+    scrollbar-color: color-mix(in oklab, var(--ink-soft) 40%, transparent) transparent;
+  }
+  body * {
+    scrollbar-width: thin;
+  }
+}
+
+/* Safari doesn't support scrollbar-color yet: same look via its own pseudo-elements */
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: color-mix(in oklab, var(--ink-soft) 40%, transparent);
+    border: 3px solid transparent;
+    border-radius: 999px;
+    background-clip: padding-box;
+  }
+}
+
+/*
+  The highlighter mark. Used ONLY for text an answer cites, so yellow
+  always means "this came from your notes". A yellow band behind the
+  text, slightly irregular at the ends like a real marker stroke;
+  box-decoration-break: clone keeps the ends on every wrapped line.
+*/
+.highlight {
+  color: var(--highlighter-ink);
+  background-image: linear-gradient(
+    100deg,
+    transparent 0.2em,
+    var(--highlighter) 0.35em,
+    var(--highlighter) calc(100% - 0.35em),
+    transparent calc(100% - 0.15em)
+  );
+  background-repeat: no-repeat;
+  background-size: 100% 78%;
+  background-position: 0 70%;
+  padding: 0 0.3em;
+  margin: 0 -0.15em;
+  border-radius: 0.2em 0.5em 0.3em 0.6em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* Sweeps in once, left to right, like drawing the stroke. */
+.highlight-sweep {
+  animation: highlight-sweep 700ms var(--ease-soft) 300ms both;
+}
+
+@keyframes highlight-sweep {
+  from {
+    background-size: 0% 78%;
+    color: inherit;
+  }
+  to {
+    background-size: 100% 78%;
+  }
+}
+
+/* Marky's arm swings while waving (only mood that moves on its own) */
+.bot-arm {
+  transform-box: view-box;
+  transform-origin: 130px 174px; /* the shoulder */
+  transition: transform 300ms var(--ease-soft);
+}
+.bot-arm-wave {
+  animation: bot-wave 1.2s var(--ease-soft) 2 alternate;
+}
+@keyframes bot-wave {
+  from { transform: rotate(-95deg); }
+  to { transform: rotate(-55deg); }
+}
+
+/* Typing caret (landing demo, streaming answer) */
+.caret {
+  animation: caret 1s steps(1) infinite;
+}
+@keyframes caret {
+  50% { opacity: 0; }
+}
+
+/* ---------- Dialogs ---------- */
+
+/* Dialogs open with a short rise + fade, on the site's one curve. */
+.dialog-pop[open] {
+  animation: dialog-pop 240ms var(--ease-soft);
+}
+.dialog-pop[open]::backdrop {
+  animation: backdrop-fade 240ms var(--ease-soft);
+}
+@keyframes dialog-pop {
+  from { opacity: 0; transform: translateY(8px); }
+}
+@keyframes backdrop-fade {
+  from { opacity: 0; }
+}
+
+/* "Queued": a short bar sliding back and forth (no known percentage yet) */
+.progress-indeterminate {
+  animation: progress-slide 1.4s var(--ease-soft) infinite;
+}
+@keyframes progress-slide {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
+}
+
+/* Loading placeholders shaped like the real content */
+.skeleton {
+  background: var(--tint);
+  animation: skeleton-pulse 1.6s var(--ease-soft) infinite alternate;
+}
+@keyframes skeleton-pulse {
+  to { opacity: 0.55; }
+}
+
+/* ---------- Chat (Stage 7) ---------- */
+
+/*
+  Answers are Markdown turned into HTML (react-markdown). Tailwind removes
+  all default styles, so lists, tables and code need their look back here.
+  The answer is the app speaking, so it uses the sans font; passages quoted
+  from your notes (sources panel, page viewer) stay in the serif.
+  Sizes follow the type scale: body 16/24 (Body 3), small bits 14/20.
+*/
+.answer-prose {
+  font-size: 1rem;
+  line-height: 1.5rem;
+  overflow-wrap: anywhere;
+}
+.answer-prose > * + * { margin-top: 0.75rem; }
+.answer-prose h1, .answer-prose h2, .answer-prose h3, .answer-prose h4 {
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 600;
+  margin-top: 1.5rem;
+}
+.answer-prose h1, .answer-prose h2 { font-size: 1.125rem; line-height: 1.75rem; }
+.answer-prose ul, .answer-prose ol { padding-left: 1.5rem; }
+.answer-prose ul { list-style: disc; }
+.answer-prose ol { list-style: decimal; }
+.answer-prose li + li { margin-top: 0.25rem; }
+.answer-prose li::marker { color: var(--ink-soft); }
+.answer-prose strong { font-weight: 600; }
+.answer-prose blockquote {
+  border: 1px solid var(--rule);
+  background: var(--tint);
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  color: var(--ink-soft);
+}
+.answer-prose code {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  background: var(--tint);
+  border-radius: 0.25rem;
+  padding: 0.125rem 0.25rem;
+}
+.answer-prose pre {
+  overflow-x: auto;
+  background: var(--tint);
+  border-radius: 0.5rem;
+  padding: 0.75rem 1rem;
+  line-height: 1.5rem;
+}
+.answer-prose pre code { background: none; padding: 0; }
+.answer-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+/* Table cells break only between words; a wide table scrolls sideways instead */
+.answer-prose table { overflow-wrap: normal; }
+.answer-prose th { white-space: nowrap; }
+.answer-prose th, .answer-prose td {
+  border-bottom: 1px solid var(--rule);
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+.answer-prose th { background: var(--tint); font-weight: 600; }
+.answer-prose tr:last-child td { border-bottom: 0; }
+.answer-prose hr { border-color: var(--rule); }
+/* Display formulas ($$...$$) scroll sideways on a phone instead of overflowing */
+.answer-prose .katex-display { overflow-x: auto; overflow-y: hidden; padding: 0.25rem 0; }
+/* A formula KaTeX couldn't parse: shown as its source, styled like code, not red */
+.answer-prose .katex-error {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  background: var(--tint);
+  border-radius: 0.25rem;
+  padding: 0.125rem 0.25rem;
+  overflow-wrap: anywhere;
+}
+
+/* A blinking caret after the last word while the answer is being written */
+.streaming-answer .answer-prose > :last-child::after {
+  content: "";
+  display: inline-block;
+  width: 2px;
+  height: 1.1em;
+  margin-left: 0.15em;
+  vertical-align: -0.2em;
+  background: var(--ink);
+  animation: caret 1s steps(1) infinite;
+}
+
+/* "Searching your notes..." with three dots appearing one after another */
+.thinking-dots::after {
+  content: "";
+  animation: thinking-dots 1.2s steps(4) infinite;
+}
+@keyframes thinking-dots {
+  0% { content: ""; }
+  25% { content: "."; }
+  50% { content: ".."; }
+  75%, 100% { content: "..."; }
+}
+
+/* A citation chip fades in as the answer streams past it */
+.cite-chip { animation: cite-in 300ms var(--ease-soft); }
+@keyframes cite-in {
+  from { opacity: 0; transform: translateY(2px); }
+}
+
+/* Respect "reduce motion": nothing moves on its own, only opacity changes stay */
+@media (prefers-reduced-motion: reduce) {
+  .highlight-sweep,
+  .bot-arm-wave,
+  .caret,
+  .dialog-pop[open],
+  .dialog-pop[open]::backdrop,
+  .progress-indeterminate,
+  .skeleton,
+  .streaming-answer .answer-prose > :last-child::after,
+  .thinking-dots::after,
+  .cite-chip {
+    animation: none;
+  }
+  .bot-arm {
+    transition: none;
+  }
+}
